@@ -11,14 +11,13 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('courses', function (Blueprint $table) {
+        Schema::create('tasks', function (Blueprint $table) {
             $table->id();
-            $table->string('name');
+            $table->string('title');
             $table->text('description')->nullable();
-            $table->integer('duration');
-            $table->decimal('fee', 8, 2);
-            $table->enum('difficulty', ['Easy', 'Medium', 'Hard'])->default('Easy');
-            $table->boolean('is_active')->default(true);
+            $table->enum('status', ['pending', 'in_progress', 'completed'])
+                ->default('pending');
+            $table->date('due_date')->nullable();
             $table->timestamps();
         });
     }
@@ -28,6 +27,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('courses');
+        Schema::dropIfExists('tasks');
     }
 };

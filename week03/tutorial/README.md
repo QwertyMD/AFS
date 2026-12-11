@@ -1,102 +1,58 @@
-# 6CS056 Workshop 3 - REST API
+<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
 
-The training institute web application built in the earlier workshops (Students and Courses CRUD with Blade views) extended with a REST API, following the Week 3 tutorial and Workshop 3 guide, so a mobile application can use the same backend.
+<p align="center">
+<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
+<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
+<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
+<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
+</p>
 
-The existing web application is unchanged. The API is added on top of it:
+## About Laravel
 
-- `php artisan install:api` - API routing installed (Sanctum, `routes/api.php`)
-- API controllers: `app/Http/Controllers/Api/StudentController.php`, `app/Http/Controllers/Api/CourseController.php` (`--api`, 5 methods each)
-- Routes registered with `Route::apiResource` in `routes/api.php`
-- Validation extracted into Form Request classes:
-  - `app/Http/Requests/Student/StoreStudentRequest.php`, `UpdateStudentRequest.php` (unique email, current student ignored on update)
-  - `app/Http/Requests/Course/StoreCourseRequest.php`, `UpdateCourseRequest.php`
-- API Resources shape every JSON response:
-  - `app/Http/Resources/StudentResource.php` - includes `date_of_birth` (Y-m-d) and the computed `age`
-  - `app/Http/Resources/CourseResource.php`
-- Proper status codes: `201` on create, `200` on read/update, `204` on delete, `404` for missing records, `422` for validation errors
+Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
 
-## API endpoints
+- [Simple, fast routing engine](https://laravel.com/docs/routing).
+- [Powerful dependency injection container](https://laravel.com/docs/container).
+- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
+- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
+- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
+- [Robust background job processing](https://laravel.com/docs/queues).
+- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
 
-| Method | URI | Description |
-| --- | --- | --- |
-| GET | /api/students | List students |
-| POST | /api/students | Create a student |
-| GET | /api/students/{student} | Show one student |
-| PUT/PATCH | /api/students/{student} | Update a student |
-| DELETE | /api/students/{student} | Delete a student |
-| GET | /api/courses | List courses |
-| POST | /api/courses | Create a course |
-| GET | /api/courses/{course} | Show one course |
-| PUT/PATCH | /api/courses/{course} | Update a course |
-| DELETE | /api/courses/{course} | Delete a course |
+Laravel is accessible, powerful, and provides tools required for large, robust applications.
 
-Verify with `php artisan route:list --path=api`.
+## Learning Laravel
 
-### Example
+Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
 
-```bash
-curl -X POST http://127.0.0.1:8000/api/students \
-  -H "Accept: application/json" \
-  -H "Content-Type: application/json" \
-  -d '{"name":"Ram Kumar","email":"ram@example.com","phone":"9800000000","date_of_birth":"2004-05-10"}'
-```
+In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
 
-Response `201 Created`:
+You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
 
-```json
-{
-  "data": {
-    "id": 1,
-    "name": "Ram Kumar",
-    "email": "ram@example.com",
-    "phone": "9800000000",
-    "address": null,
-    "date_of_birth": "2004-05-10",
-    "age": 22,
-    "created_at": "...",
-    "updated_at": "..."
-  }
-}
-```
+## Agentic Development
 
-## Data
-
-Student: `name`, `email` (unique), `phone`, `address` (nullable), `date_of_birth` (nullable)
-
-Course: `name`, `description` (nullable), `duration` (weeks), `fee`, `difficulty` (`Easy` / `Medium` / `Hard`), `is_active`
-
-## Setup
+Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
 
 ```bash
-composer install
-cp .env.example .env
-php artisan key:generate
+composer require laravel/boost --dev
+
+php artisan boost:install
 ```
 
-Create the MySQL database, then configure `.env`:
+Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
 
-```dotenv
-DB_CONNECTION=mysql
-DB_HOST=127.0.0.1
-DB_PORT=3306
-DB_DATABASE=WorkshopDB
-DB_USERNAME=root
-DB_PASSWORD=
-```
+## Contributing
 
-```bash
-php artisan migrate --seed
-php artisan serve
-```
+Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
 
-Web UI: http://127.0.0.1:8000/students and http://127.0.0.1:8000/courses
+## Code of Conduct
 
-## Testing
+In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
 
-Automated feature tests cover every API endpoint for both resources (status codes, validation, duplicate email, 404s) and confirm the original web pages still work:
+## Security Vulnerabilities
 
-```bash
-php artisan test
-```
+If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
 
-The same endpoints can be tested manually with Postman or the Thunder Client VS Code extension against `http://127.0.0.1:8000/api/students` and `http://127.0.0.1:8000/api/courses`.
+## License
+
+The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
